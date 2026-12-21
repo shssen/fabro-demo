@@ -1,0 +1,54 @@
+digraph CanvasEditorDemo {
+    graph [
+        goal="Create a polished canvas-editor demo with a draggable form-control tree, an interactive canvas, and passing automated checks",
+        default_max_retries=1,
+        max_node_visits=8
+    ]
+    rankdir=LR
+
+    start [shape=Mdiamond, label="Start"]
+    exit  [shape=Msquare, label="Exit"]
+
+    plan [
+        shape=tab,
+        label="Plan Editor",
+        prompt="Plan a small but complete React + TypeScript + Vite demo in ./canvas-editor. The main screen must have an expandable tree of form controls on the left and a form-design canvas in the center. Use a maintained drag-and-drop library such as dnd-kit instead of inventing a low-level drag engine. Keep the demo frontend-only. Include concise implementation steps and automated tests for the control model and the main drag-and-drop interaction. Do not create files in this planning node."
+    ]
+
+    implement [
+        label="Build Canvas Editor",
+        timeout="1800s",
+        prompt="Create the complete demo under ./canvas-editor using React, TypeScript, Vite, and a maintained drag-and-drop library. Requirements:\n1. Left panel: an accessible expandable/collapsible tree with a Basic group and a Form Controls group. Include text input, multiline text, number input, dropdown/select, radio group, and checkbox group. Every tree leaf shows a suitable icon and a clear Chinese label.\n2. Drag and drop: dragging any leaf onto the center canvas inserts the corresponding control at the drop position. Show an obvious drop indicator and an empty-canvas hint. Also support clicking or pressing Enter on a leaf to append it for keyboard and touch users.\n3. Canvas: dropped items render as real usable form controls with sensible default labels and options. Support selecting, reordering by dragging, duplicating, and deleting items. Selected items must be visually distinct.\n4. Properties: provide a compact right-side inspector for the selected item. Allow editing its label, placeholder where applicable, required state, and options for dropdown/radio/checkbox controls. Changes appear immediately on the canvas.\n5. State and quality: use a typed centralized item model with stable unique IDs. Add Reset Demo and Export JSON actions; export must download the current schema. Persist the current schema in localStorage and restore it on reload.\n6. UI: create a refined desktop-first editor with a neutral workspace, compact panels, clear typography, visible focus states, and responsive overflow handling. No backend and no placeholder/dead buttons.\n7. Tests and scripts: add Vitest and React Testing Library tests covering tree rendering, adding each control type through the shared insertion logic, property updates, duplication/deletion, and schema export serialization. Ensure package.json provides dev, build, and test scripts, with test running non-interactively. Add a short README with run instructions.\nWork only inside ./canvas-editor. Run the tests and production build before finishing, and fix any failures."
+    ]
+
+    validate [
+        shape=parallelogram,
+        label="Test and Build",
+        script="cd canvas-editor && npm install && npm test && npm run build",
+        timeout="1200s",
+        max_retries=1,
+        goal_gate=true
+    ]
+
+    gate [shape=diamond, label="Checks Passing?"]
+
+    fix [
+        label="Fix Failures",
+        timeout="1200s",
+        max_visits=3,
+        prompt="Inspect the latest test or build failure in ./canvas-editor. Fix the underlying implementation or test configuration rather than hiding errors or weakening assertions. Preserve every requested editor feature. Rerun the relevant checks, then summarize the root cause and the fix."
+    ]
+
+    review [
+        label="Final Review",
+        prompt="Review the completed ./canvas-editor implementation against the workflow goal. Confirm that all six control types are present in the left tree, drag-and-drop insertion works, canvas items can be selected/reordered/duplicated/deleted, the inspector edits properties, reset and JSON export work, localStorage persistence is implemented, and the README contains run instructions. Report any remaining limitation honestly; do not modify files."
+    ]
+
+    start -> plan -> implement -> validate -> gate
+
+    gate -> review [label="Pass", condition="outcome=succeeded"]
+    gate -> fix    [label="Fix"]
+
+    fix -> validate
+    review -> exit
+}
