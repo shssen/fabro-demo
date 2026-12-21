@@ -8,7 +8,7 @@ goal = "Create a canvas-editor demo with a draggable form-control tree, interact
 
 [run.model]
 provider = "moonshot"
-name = "kimi-k3"
+name = "kimi-k3.1-pro"
 
 [run.model.controls]
 reasoning_effort = "low"
