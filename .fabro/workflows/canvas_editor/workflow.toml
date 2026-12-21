@@ -7,11 +7,8 @@ graph = "workflow.fabro"
 goal = "Create a canvas-editor demo with a draggable form-control tree, interactive canvas, property inspector, JSON export, localStorage persistence, and passing automated checks"
 
 [run.model]
-provider = "moonshot"
-name = "kimi-k3.1-pro"
-
-[run.model.controls]
-reasoning_effort = "low"
+provider = "bailian"
+name = "qwen4-max"
 
 [run.checkpoint]
 exclude_globs = ["**/node_modules/**", "**/dist/**", "**/.cache/**"]
