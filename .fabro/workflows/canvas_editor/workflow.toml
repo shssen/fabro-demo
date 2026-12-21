@@ -6,5 +6,9 @@ graph = "workflow.fabro"
 [run]
 goal = "Create a canvas-editor demo with a draggable form-control tree, interactive canvas, property inspector, JSON export, localStorage persistence, and passing automated checks"
 
+[run.model]
+provider = "moonshot"
+name = "kimi-k3"
+
 [run.checkpoint]
 exclude_globs = ["**/node_modules/**", "**/dist/**", "**/.cache/**"]
