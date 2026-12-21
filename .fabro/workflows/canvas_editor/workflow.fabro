@@ -1,8 +1,9 @@
 digraph CanvasEditorDemo {
     graph [
         goal="Create a polished canvas-editor demo with a draggable form-control tree, an interactive canvas, and passing automated checks",
-        default_max_retries=1,
-        max_node_visits=8
+        default_max_retries=5,
+        max_node_visits=12,
+        on_failure="exit"
     ]
     rankdir=LR
 
@@ -13,6 +14,12 @@ digraph CanvasEditorDemo {
         shape=tab,
         label="Plan Editor",
         prompt="Plan a small but complete React + TypeScript + Vite demo in ./canvas-editor. The main screen must have an expandable tree of form controls on the left and a form-design canvas in the center. Use a maintained drag-and-drop library such as dnd-kit instead of inventing a low-level drag engine. Keep the demo frontend-only. Include concise implementation steps and automated tests for the control model and the main drag-and-drop interaction. Do not create files in this planning node."
+    ]
+
+    rate_limit_wait [
+        shape=insulator,
+        label="Wait for Model Quota",
+        duration="65s"
     ]
 
     implement [
@@ -27,10 +34,9 @@ digraph CanvasEditorDemo {
         script="cd canvas-editor && npm install && npm test && npm run build",
         timeout="1200s",
         max_retries=1,
-        goal_gate=true
+        goal_gate=true,
+        retry_target="fix"
     ]
-
-    gate [shape=diamond, label="Checks Passing?"]
 
     fix [
         label="Fix Failures",
@@ -44,10 +50,10 @@ digraph CanvasEditorDemo {
         prompt="Review the completed ./canvas-editor implementation against the workflow goal. Confirm that all six control types are present in the left tree, drag-and-drop insertion works, canvas items can be selected/reordered/duplicated/deleted, the inspector edits properties, reset and JSON export work, localStorage persistence is implemented, and the README contains run instructions. Report any remaining limitation honestly; do not modify files."
     ]
 
-    start -> plan -> implement -> validate -> gate
+    start -> plan -> rate_limit_wait -> implement -> validate
 
-    gate -> review [label="Pass", condition="outcome=succeeded"]
-    gate -> fix    [label="Fix"]
+    validate -> review [label="Pass", condition="outcome=succeeded"]
+    validate -> fix    [label="Fix"]
 
     fix -> validate
     review -> exit
